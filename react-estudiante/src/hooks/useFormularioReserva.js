@@ -9,6 +9,7 @@ import {
 import { Reserva } from '../core/modelos.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useData } from '../context/DataContext.jsx';
+import useReservas from './useReservas.js';
 
 const inicial = {
   canchaId: '',
@@ -55,7 +56,8 @@ export default function useFormularioReserva(onCreada) {
   const campoInicial = useRef(null);
 
   const { usuario } = useAuth();
-  const { canchas, reservas, crearReserva } = useData();
+  const { canchas } = useData();
+  const reservasApi = useReservas(usuario.id);
 
   useEffect(() => {
     campoInicial.current?.focus();
@@ -82,7 +84,7 @@ export default function useFormularioReserva(onCreada) {
     setMensaje('');
   }
 
-  function enviar(evento) {
+  async function enviar(evento) {
     evento.preventDefault();
 
     const datos = {
@@ -159,7 +161,7 @@ export default function useFormularioReserva(onCreada) {
     if (!Object.keys(nuevosErrores).length) {
       const candidata = new Reserva(datos);
 
-      const cruce = reservas.some(reserva =>
+      const cruce = reservasApi.datos.some(reserva =>
         ['pendiente', 'aprobada'].includes(reserva.estado) &&
         candidata.seCruzaCon(new Reserva(reserva))
       );
@@ -175,23 +177,20 @@ export default function useFormularioReserva(onCreada) {
       return;
     }
 
-    const resultado = crearReserva(datos);
-
-    if (!resultado.ok) {
-      setErrores({ general: resultado.mensaje });
-      return;
-    }
+    let nuevaReserva;
+    try { nuevaReserva = await reservasApi.crear(datos); }
+    catch (error) { setErrores({ general: error.message }); return; }
 
     setFormulario(inicial);
     setErrores({});
 
     setMensaje(
-      `La solicitud ${resultado.reserva.codigo} se registró correctamente.`
+      `La solicitud ${nuevaReserva.codigo} se registró correctamente.`
     );
 
     campoInicial.current?.focus();
 
-    onCreada?.(resultado.reserva);
+    onCreada?.(nuevaReserva);
   }
 
   return {

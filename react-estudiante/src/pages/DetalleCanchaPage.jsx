@@ -1,25 +1,33 @@
 import { Link, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 
 import usePageTitle from '../hooks/usePageTitle.js';
-import { useData } from '../context/DataContext.jsx';
+import { obtenerCancha } from '../services/api.js';
 import BadgeEstado from '../components/BadgeEstado.jsx';
 
 export default function DetalleCanchaPage() {
   const { id } = useParams();
-  const { canchas } = useData();
-
-  const cancha = canchas.find(
-    (item) => String(item.id) === id
-  );
+  const [cancha, setCancha] = useState(null);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let activo = true;
+    setCargando(true); setError('');
+    obtenerCancha(id).then(item => { if (activo) setCancha(item); })
+      .catch(e => { if (activo) setError(e.message); })
+      .finally(() => { if (activo) setCargando(false); });
+    return () => { activo = false; };
+  }, [id, obtenerCancha]);
 
   usePageTitle(
     cancha ? cancha.nombre : 'Cancha no encontrada'
   );
 
-  if (!cancha) {
+  if (cargando) return <p role="status">Cargando cancha…</p>;
+  if (error || !cancha) {
     return (
       <div className="empty-state">
-        <h1>Cancha no encontrada</h1>
+        <h1>{error || 'Cancha no encontrada'}</h1>
         <Link to="/catalogo">Volver al catálogo</Link>
       </div>
     );

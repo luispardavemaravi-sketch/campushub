@@ -5,10 +5,13 @@ import usePageTitle from '../hooks/usePageTitle.js';
 
 import { useAuth } from '../context/AuthContext.jsx';
 import { useData } from '../context/DataContext.jsx';
+import useReservas from '../hooks/useReservas.js';
+import { useRequest } from 'alova/client';
+import { alova } from '../services/alova.js';
 
 import BadgeEstado from '../components/BadgeEstado.jsx';
 
-function TarjetaReserva({ reserva, cancha }) {
+function TarjetaReserva({ reserva, cancha, onCancelar }) {
   const fecha = new Date(`${reserva.fecha}T00:00:00`);
 
   return (
@@ -30,6 +33,7 @@ function TarjetaReserva({ reserva, cancha }) {
       </div>
 
       <BadgeEstado estado={reserva.estado} />
+      {reserva.estado !== 'cancelada' && reserva.estado !== 'rechazada' && <button className="btn btn-outline-danger btn-sm" onClick={onCancelar}>Cancelar</button>}
     </article>
   );
 }
@@ -39,17 +43,16 @@ export default function MisReservasPage() {
   usePageTitle('Mis reservas');
 
   const { usuario } = useAuth();
-  const { reservas, canchas } = useData();
+  const { canchas } = useData();
+  const { datos: reservas, cargando, error, actualizar, cancelar } = useReservas(usuario.id);
+  const resumen = useRequest(() => alova.Get(`/reservas?usuarioId=${usuario.id}`), { initialData: [] });
+  const reservasResumen = Array.isArray(resumen.data) ? resumen.data : [];
 
   const [misReservas, setMisReservas] = useState([]);
 
   useEffect(() => {
 
-    const resultado = reservas
-      .filter(reserva =>
-        Number(reserva.usuarioId) === Number(usuario.id)
-      )
-      .sort((a, b) =>
+    const resultado = [...reservas].sort((a, b) =>
         `${b.fecha}${b.horaInicio}`.localeCompare(
           `${a.fecha}${a.horaInicio}`
         )
@@ -76,7 +79,14 @@ export default function MisReservasPage() {
         </Link>
       </div>
 
-      {misReservas.length > 0 ? (
+      <div className="alert alert-light d-flex justify-content-between align-items-center">
+        <span>Resumen: {Object.entries(reservasResumen.reduce((acc, r) => ({ ...acc, [r.estado]: (acc[r.estado] || 0) + 1 }), {})).map(([estado, total]) => `${estado}: ${total}`).join(' · ') || 'Sin reservas'}</span>
+        <button className="btn btn-outline-primary btn-sm" onClick={() => { actualizar(); resumen.send(); }}>Actualizar estados</button>
+      </div>
+      {resumen.error && <div className="alert alert-danger">No se pudo cargar el resumen: {String(resumen.error.message || resumen.error)}</div>}
+      {cargando && <p role="status">Cargando reservas…</p>}
+      {error && <div className="alert alert-danger">{error}</div>}
+      {!cargando && misReservas.length > 0 ? (
 
         <div className="reservation-list">
 
@@ -87,12 +97,13 @@ export default function MisReservasPage() {
               cancha={canchas.find(item =>
                 Number(item.id) === Number(reserva.canchaId)
               )}
+              onCancelar={() => cancelar(reserva.id)}
             />
           ))}
 
         </div>
 
-      ) : (
+      ) : !cargando && (
 
         <div className="empty-state">
           <span>▢</span>

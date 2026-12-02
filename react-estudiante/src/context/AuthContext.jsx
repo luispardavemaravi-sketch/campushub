@@ -1,7 +1,7 @@
 import { createContext, useContext, useState } from 'react';
 import dbInicial from '../data/db.json';
 import { Usuario } from '../core/modelos.js';
-import { esCodigoCliente, esCorreoUTP } from '../core/validadores.js';
+import { loginApi } from '../services/api.js';
 
 const AuthContext = createContext(null);
 
@@ -39,53 +39,15 @@ export function AuthProvider({ children }) {
     return leerSesion();
   });
 
-  function iniciarSesion(identificador, password) {
-
-    const texto = identificador.trim();
-    const busqueda = texto.toLowerCase();
-    const codigo = texto.toUpperCase();
-
-    if (!esCorreoUTP(texto) && !esCodigoCliente(codigo)) {
-      return {
-        ok: false,
-        mensaje: 'Ingresa un correo institucional o un código U válido.'
-      };
+  async function iniciarSesion(identificador, password) {
+    try {
+      const usuarioDeSesion = usuarioSeguro(await loginApi(identificador, password));
+      setUsuario(usuarioDeSesion);
+      localStorage.setItem('sporthub_usuario', JSON.stringify(usuarioDeSesion));
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, mensaje: error.message };
     }
-
-    const encontrado = dbInicial.usuarios.find(item => {
-      const coincideCorreo =
-        item.correo.toLowerCase() === busqueda;
-
-      const coincideCodigo = item.codigo === codigo;
-
-      return (coincideCorreo || coincideCodigo) &&
-        item.password === password;
-    });
-
-    if (!encontrado) {
-      return {
-        ok: false,
-        mensaje: 'El código, correo o contraseña son incorrectos.'
-      };
-    }
-
-    if (encontrado.rol !== 'estudiante') {
-      return {
-        ok: false,
-        mensaje: 'Esta cuenta corresponde al administrador. Utiliza el panel administrativo.'
-      };
-    }
-
-    const usuarioDeSesion = usuarioSeguro(encontrado);
-
-    setUsuario(usuarioDeSesion);
-
-    localStorage.setItem(
-      'sporthub_usuario',
-      JSON.stringify(usuarioDeSesion)
-    );
-
-    return { ok: true };
   }
 
   function cerrarSesion() {

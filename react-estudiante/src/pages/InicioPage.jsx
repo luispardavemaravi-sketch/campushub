@@ -4,6 +4,7 @@ import usePageTitle from '../hooks/usePageTitle.js';
 
 import { useAuth } from '../context/AuthContext.jsx';
 import { useData } from '../context/DataContext.jsx';
+import useReservas from '../hooks/useReservas.js';
 
 import ResumenProximaReserva from '../components/ResumenProximaReserva.jsx';
 
@@ -62,7 +63,16 @@ export default function InicioPage() {
   usePageTitle('Inicio');
 
   const { usuario, autenticado } = useAuth();
-  const { canchas, reservas } = useData();
+  const {
+    canchas,
+    cargando: cargandoCanchas,
+    error: errorCanchas
+  } = useData();
+  const {
+    datos: reservas,
+    cargando: cargandoReservas,
+    error: errorReservas
+  } = useReservas(autenticado ? usuario.id : null);
 
   // Buscamos la próxima solicitud pendiente o aprobada del estudiante.
   const proxima = autenticado
@@ -133,7 +143,12 @@ export default function InicioPage() {
         </div>
       </section>
 
-      {autenticado && (
+      {cargandoCanchas && <p role="status">Cargando canchas destacadas…</p>}
+      {errorCanchas && <div className="alert alert-danger" role="alert">{errorCanchas}</div>}
+      {autenticado && cargandoReservas && <p role="status">Cargando tu próxima reserva…</p>}
+      {autenticado && errorReservas && <div className="alert alert-danger" role="alert">{errorReservas}</div>}
+
+      {autenticado && !cargandoReservas && !errorReservas && (
         <ResumenProximaReserva
           reserva={proxima}
           cancha={canchaProxima}
@@ -154,13 +169,20 @@ export default function InicioPage() {
         </Link>
       </section>
 
-      <MetricasCatalogo
-        total={canchas.length}
-        disponibles={disponibles}
-        complejos={complejos}
-      />
+      {!cargandoCanchas && !errorCanchas && canchas.length === 0 && (
+        <p className="empty-state">No hay canchas disponibles para mostrar.</p>
+      )}
 
-      <CanchasDestacadas canchas={canchas} />
+      {!cargandoCanchas && !errorCanchas && canchas.length > 0 && (
+        <>
+          <MetricasCatalogo
+            total={canchas.length}
+            disponibles={disponibles}
+            complejos={complejos}
+          />
+          <CanchasDestacadas canchas={canchas} />
+        </>
+      )}
     </>
   );
 }

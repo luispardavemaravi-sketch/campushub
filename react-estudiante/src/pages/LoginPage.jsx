@@ -75,10 +75,11 @@ export default function LoginPage() {
   const navegar = useNavigate();
   const ubicacion = useLocation();
 
-  function enviar(evento) {
+  async function enviar(evento) {
     evento.preventDefault();
+    setError('');
 
-    const resultado = iniciarSesion(
+    const resultado = await iniciarSesion(
       identificador,
       password
     );

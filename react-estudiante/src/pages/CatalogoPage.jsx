@@ -7,7 +7,7 @@ import ListaCanchas from '../components/ListaCanchas.jsx';
 export default function CatalogoPage() {
   usePageTitle('Catálogo de canchas');
 
-  const { canchas } = useData();
+  const { canchas, cargando, error } = useData();
 
   const [texto, setTexto] = useState('');
   const [complejo, setComplejo] = useState('todos');
@@ -88,7 +88,9 @@ export default function CatalogoPage() {
         </div>
       </section>
 
-      <ListaCanchas canchas={filtradas} />
+      {cargando && <p role="status">Cargando catálogo…</p>}
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {!cargando && !error && (filtradas.length ? <ListaCanchas canchas={filtradas} /> : <p className="empty-state">No hay canchas que coincidan con la búsqueda.</p>)}
     </>
   );
 }

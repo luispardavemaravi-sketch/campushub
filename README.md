@@ -1,6 +1,6 @@
 # SportHub
 
-### Proyecto Integrador — JavaScript Avanzado | Avances 1 y 2
+### Proyecto Integrador — JavaScript Avanzado | Avances 1 a 3
 
 Aplicación para administrar canchas deportivas y permitir que los estudiantes consulten el catálogo y registren solicitudes de reserva.
 
@@ -8,6 +8,8 @@ Aplicación para administrar canchas deportivas y permitir que los estudiantes c
 - **Universidad:** Universidad Tecnológica del Perú (UTP)
 - **Curso:** JavaScript Avanzado
 - **Repositorio:** [campushub en GitHub](https://github.com/luispardavemaravi-sketch/campushub)
+
+El proyecto conserva el dominio SportHub: catálogo de canchas deportivas y solicitudes de reserva. Las rutas del enunciado que usan laboratorios se adaptan a las canchas del dominio aprobado.
 
 ## 1. Integrantes
 
@@ -22,7 +24,7 @@ Aplicación para administrar canchas deportivas y permitir que los estudiantes c
 
 - JavaScript ES Modules y Node.js.
 - TypeScript y Angular 22 para el panel administrativo.
-- React 18, Vite 6, React Router 6 y Hooks para el portal del estudiante.
+- React 18, Vite 6, React Router 6, Hooks, Axios y Alova para el portal del estudiante.
 - Bootstrap 5 y RxJS.
 - JSON Server 0.17.4 para el API simulado.
 - Node Test Runner (`node:test`) para `core-js`.
@@ -34,7 +36,7 @@ campushub/
 ├── core-js/                 # Validadores, modelos, estadísticas y pruebas
 ├── api-mock/                # API JSON Server y colección Postman
 ├── angular-admin/           # Panel administrativo Angular (Avance 1)
-└── react-estudiante/        # Portal React del estudiante (Avance 2)
+└── react-estudiante/        # Portal React del estudiante (Avances 2 y 3)
 ```
 
 ## 4. Funcionalidades del Avance 1
@@ -64,12 +66,18 @@ Rutas principales:
 
 ## 5. Funcionalidades del Avance 2
 
-`react-estudiante` es una SPA React con Bootstrap y `react-router-dom`. Conserva su estructura y presentación propias del Avance 2. Usa una copia local de `api-mock/db.json`; las reservas nuevas se guardan en `localStorage`.
+`react-estudiante` es una SPA React con Bootstrap y `react-router-dom`. En el Avance 3 consulta el API simulado en lugar de usar datos locales para las vistas conectadas.
 
 - Catálogo filtrable por texto y complejo, detalle de cancha y página 404.
 - Inicio de sesión simulado para estudiantes; las rutas personales están protegidas.
 - Hooks: `useState` para filtros y reservas; `useEffect` para títulos y cuenta regresiva con limpieza; `useContext` para autenticación y tema; `useRef` para enfocar y restablecer el primer campo.
 - Formulario controlado que reutiliza `core-js` para validar datos y bloquear cruces de horarios.
+- Fetch con `async/await` y comprobación de `response.ok` para cargar el catálogo y el detalle.
+- Instancia Axios con `baseURL` e interceptor de respuestas para el inicio de sesión y las operaciones de reservas.
+- Alova para cargar el resumen de reservas por estado con caché y actualización manual.
+- Hook `useReservas(usuarioId)` para concentrar la carga, los errores, la creación, la cancelación y la actualización de reservas.
+- Inicio de sesión simulado mediante `GET /usuarios`; la sesión se guarda en `AuthContext` y `localStorage`.
+- En Angular se puede aprobar o rechazar una solicitud pendiente. React ofrece **Actualizar estados** para volver a consultar el resultado.
 
 Rutas React:
 
@@ -83,7 +91,15 @@ Rutas React:
 | `/nueva-reserva` | Formulario de reserva (protegida) |
 | `*` | Página 404 |
 
-El Avance 2 trabaja con datos locales. La conexión del portal React al API REST corresponde al Avance 3.
+El API debe estar activo para usar las vistas conectadas de React. Las solicitudes se comparten con Angular a través de JSON Server.
+
+### Comparación de librerías HTTP (Avance 3)
+
+| Librería | Uso en este proyecto |
+|---|---|
+| Fetch | Catálogo y detalle. Es nativo del navegador; el código verifica `response.ok` y procesa la respuesta con `async/await`. |
+| Axios | Inicio de sesión y operaciones de reservas. La instancia centraliza la URL base y el interceptor convierte errores HTTP en mensajes para la interfaz. |
+| Alova | Resumen de reservas. `useRequest` administra la consulta y su estado, con caché y actualización manual. |
 
 ## 6. Instalación
 
@@ -113,7 +129,7 @@ En una terminal, desde `api-mock`:
 npm run api
 ```
 
-El API queda disponible en `http://localhost:3000` y lo consume el panel Angular.
+El API queda disponible en `http://localhost:3000` y lo consumen Angular y React. Al crear una reserva sin código, el servidor genera el siguiente código `RES-0001` y `creadoEn`; también rechaza con HTTP `409` los cruces de horario en una misma cancha. `DELETE /reservas/:id` conserva la reserva y cambia su estado a cancelada.
 
 ### Panel Angular
 
@@ -133,9 +149,9 @@ En otra terminal, desde `react-estudiante`:
 npm run dev
 ```
 
-Vite inicia el portal en `http://localhost:5173`. Este avance usa su copia local de los datos y no requiere iniciar JSON Server.
+Vite inicia el portal en `http://localhost:5173`. Inicia JSON Server antes de consultar catálogo, reservas o iniciar sesión.
 
-Para compilar ambos frontends, ejecuta `npm run build` desde cada carpeta correspondiente.
+Para compilar un frontend, ejecuta `npm run build` desde la carpeta de su módulo.
 
 ## 8. Credenciales de demostración
 
@@ -155,7 +171,9 @@ Para compilar ambos frontends, ejecuta `npm run build` desde cada carpeta corres
 | GET | `/reservas?usuarioId=5` | Filtrar reservas por usuario |
 | POST | `/reservas` | Registrar reserva |
 | PATCH | `/reservas/:id` | Aprobar, rechazar o cancelar sin borrar el registro |
+| DELETE | `/reservas/:id` | Cancelar una reserva conservando el registro |
 | GET | `/usuarios?correo=` | Buscar usuario para login simulado |
+| GET | `/usuarios?codigo=` | Buscar estudiante por código para login simulado |
 
 La colección de pruebas está en `api-mock/postman/sporthub-avance-1.postman_collection.json`.
 
