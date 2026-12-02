@@ -1,6 +1,6 @@
 # SportHub
 
-### Proyecto Integrador — JavaScript Avanzado | Avances 1 a 3
+### Proyecto Integrador — JavaScript Avanzado | Avances 1 a 4
 
 Aplicación para administrar canchas deportivas y permitir que los estudiantes consulten el catálogo y registren solicitudes de reserva.
 
@@ -25,6 +25,8 @@ El proyecto conserva el dominio SportHub: catálogo de canchas deportivas y soli
 - JavaScript ES Modules y Node.js.
 - TypeScript y Angular 22 para el panel administrativo.
 - React 18, Vite 6, React Router 6, Hooks, Axios y Alova para el portal del estudiante.
+- Vue 3 y Vite para el kiosko de disponibilidad.
+- Next.js 15 con App Router para el portal público renderizado en el servidor (SSR).
 - Bootstrap 5 y RxJS.
 - JSON Server 0.17.4 para el API simulado.
 - Node Test Runner (`node:test`) para `core-js`.
@@ -35,8 +37,10 @@ El proyecto conserva el dominio SportHub: catálogo de canchas deportivas y soli
 campushub/
 ├── core-js/                 # Validadores, modelos, estadísticas y pruebas
 ├── api-mock/                # API JSON Server y colección Postman
-├── angular-admin/           # Panel administrativo Angular (Avance 1)
-└── react-estudiante/        # Portal React del estudiante (Avances 2 y 3)
+├── angular-admin/           # Panel administrativo Angular (Avances 1 y 3)
+├── react-estudiante/        # Portal React del estudiante (Avances 2 y 3)
+├── vue-kiosko/              # Kiosko de disponibilidad (Avance 4)
+└── next-publico/            # Portal público SSR (Avance 4)
 ```
 
 ## 4. Funcionalidades del Avance 1
@@ -101,7 +105,35 @@ El API debe estar activo para usar las vistas conectadas de React. Las solicitud
 | Axios | Inicio de sesión y operaciones de reservas. La instancia centraliza la URL base y el interceptor convierte errores HTTP en mensajes para la interfaz. |
 | Alova | Resumen de reservas. `useRequest` administra la consulta y su estado, con caché y actualización manual. |
 
-## 6. Instalación
+## 6. Funcionalidades del Avance 4
+
+### `vue-kiosko`
+
+Kiosko de disponibilidad construido con Vue 3 y Vite. Consulta canchas y reservas desde el mismo API que consumen Angular y React.
+
+- Grilla de canchas por horas, de 07:00 a 22:00, con estados libre, pendiente y aprobada.
+- Construcción de los cruces de horario con el modelo `Reserva.seCruzaCon()` de `core-js`.
+- Filtro por complejo con `v-model`.
+- Componentes `GrillaDisponibilidad` y `CeldaHorario` comunicados mediante props y eventos.
+- Actualización automática cada 30 segundos; el intervalo se limpia al desmontar la aplicación.
+- Al seleccionar una celda se muestra su horario y, si existe, el código y estado de la reserva.
+
+### `next-publico`
+
+Portal público creado con Next.js App Router. Las páginas de catálogo, detalle y consulta realizan sus solicitudes al API desde el servidor con `cache: 'no-store'`.
+
+| Ruta | Contenido |
+|---|---|
+| `/` | Inicio y formulario de consulta por código. |
+| `/canchas` | Catálogo público generado en el servidor. |
+| `/canchas/[id]` | Detalle y reservas aprobadas de la semana. |
+| `/reserva/[codigo]` | Consulta SSR del estado de una reserva; responde con página 404 si el código no existe. |
+| `/reserva?codigo=RES-0001` | Formulario público que consulta una reserva por su código. |
+| Ruta inexistente | Página 404. |
+
+Las páginas declaran metadatos `title` y `description`. El modelo del proyecto usa canchas, por eso la ruta equivalente a `/laboratorios` del enunciado es `/canchas`.
+
+## 7. Instalación
 
 Requisitos: Node.js LTS, npm, Git y un navegador actualizado.
 
@@ -117,9 +149,13 @@ npm install
 npm run sync-core
 cd ../react-estudiante
 npm ci
+cd ../vue-kiosko
+npm ci
+cd ../next-publico
+npm ci
 ```
 
-## 7. Ejecución
+## 8. Ejecución
 
 ### API simulado
 
@@ -129,7 +165,7 @@ En una terminal, desde `api-mock`:
 npm run api
 ```
 
-El API queda disponible en `http://localhost:3000` y lo consumen Angular y React. Al crear una reserva sin código, el servidor genera el siguiente código `RES-0001` y `creadoEn`; también rechaza con HTTP `409` los cruces de horario en una misma cancha. `DELETE /reservas/:id` conserva la reserva y cambia su estado a cancelada.
+El API queda disponible en `http://localhost:3000` y lo consumen Angular, React, Vue y Next.js. Al crear una reserva sin código, el servidor genera el siguiente código `RES-0001` y `creadoEn`; también rechaza con HTTP `409` los cruces de horario en una misma cancha. `DELETE /reservas/:id` conserva la reserva y cambia su estado a cancelada.
 
 ### Panel Angular
 
@@ -151,14 +187,32 @@ npm run dev
 
 Vite inicia el portal en `http://localhost:5173`. Inicia JSON Server antes de consultar catálogo, reservas o iniciar sesión.
 
+### Kiosko Vue
+
+```bash
+cd vue-kiosko
+npm run dev
+```
+
+Vite inicia el kiosko en `http://localhost:5174`.
+
+### Portal público Next.js
+
+```bash
+cd next-publico
+npm run dev
+```
+
+Next.js inicia el portal en `http://localhost:3001`. Debe estar activo el API en el puerto `3000`.
+
 Para compilar un frontend, ejecuta `npm run build` desde la carpeta de su módulo.
 
-## 8. Credenciales de demostración
+## 9. Credenciales de demostración
 
 - Administrador Angular: `u24254899@utp.edu.pe` / `admin123`.
 - Estudiante React: `U20231234` o `luis@utp.edu.pe` / `cliente123`.
 
-## 9. Contrato del API
+## 10. Contrato del API
 
 | Método | Endpoint | Uso |
 |---|---|---|
@@ -177,7 +231,7 @@ Para compilar un frontend, ejecuta `npm run build` desde la carpeta de su módul
 
 La colección de pruebas está en `api-mock/postman/sporthub-avance-1.postman_collection.json`.
 
-## 10. Validación y compilación
+## 11. Validación y compilación
 
 Desde `core-js`, ejecuta las pruebas del núcleo:
 
@@ -200,8 +254,17 @@ cd react-estudiante
 npm run build
 ```
 
+Compila Vue y Next.js desde la carpeta de cada módulo:
+
+```bash
+cd vue-kiosko
+npm run build
+cd ../next-publico
+npm run build
+```
+
 Los detalles de ejecución del portal también están en [`react-estudiante/README.md`](react-estudiante/README.md).
 
-## 11. Uso de herramientas de IA
+## 12. Uso de herramientas de IA
 
 Se utilizaron herramientas de asistencia para proponer y revisar código y apoyar la depuración. El equipo es responsable de comprender, validar y explicar el código presentado.
