@@ -209,7 +209,7 @@ export class ReservaList implements OnInit {
         console.error('Error al cargar reservas:', error);
 
         this.errorCarga =
-          'No se pudieron cargar las reservas. Verifica que JSON Server esté ejecutándose.';
+          'No se pudieron cargar las reservas. Verifica que API Express esté ejecutándose.';
 
         this.cargando = false;
 

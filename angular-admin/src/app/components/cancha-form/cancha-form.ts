@@ -379,7 +379,7 @@ export class CanchaForm implements OnInit {
             console.error('Error al guardar cancha:', error);
 
             this.errorApi.set(
-              'No se pudo guardar la cancha. Verifica que JSON Server esté encendido.'
+              'No se pudo guardar la cancha. Verifica que API Express esté encendido.'
             );
 
             this.guardando.set(false);

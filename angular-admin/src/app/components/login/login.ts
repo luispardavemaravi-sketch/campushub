@@ -137,7 +137,7 @@ export class LoginComponent {
 
         this.error = err?.message?.includes('incorrectos')
           ? err.message
-          : 'No se pudo iniciar sesión. Verifica que JSON Server esté activo.';
+          : 'No se pudo iniciar sesión. Verifica que API Express esté activo.';
       }
     });
   }

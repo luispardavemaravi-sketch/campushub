@@ -63,6 +63,17 @@ export default function Navbar({ nombreMarca = 'SportHub' }) {
               </NavLink>
             )}
 
+            {autenticado && (
+              <a
+                className="btn btn-outline-light ms-lg-2"
+                href="http://localhost:3001"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Portal público
+              </a>
+            )}
+
             <button
               className="btn btn-theme ms-lg-2"
               onClick={alternarTema}

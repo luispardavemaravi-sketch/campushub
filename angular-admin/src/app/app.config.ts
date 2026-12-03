@@ -10,6 +10,7 @@ import {
 
 import {
   provideHttpClient,
+  withInterceptors,
   withFetch
 } from '@angular/common/http';
 
@@ -18,12 +19,13 @@ import {
 } from '@angular/platform-browser';
 
 import { routes } from './app.routes';
+import { tokenInterceptor } from './services/token.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideHttpClient(withFetch()),
+    provideHttpClient(withFetch(), withInterceptors([tokenInterceptor])),
     provideClientHydration()
   ]
 };

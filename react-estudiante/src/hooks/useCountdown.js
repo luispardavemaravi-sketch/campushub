@@ -1,39 +1,28 @@
 import { useEffect, useState } from 'react';
 
-function calcularTiempo(destino) {
-  const diferencia = Math.max(
-    0,
-    new Date(destino).getTime() - Date.now()
-  );
-
+function calcularTiempo(destino, ahora) {
+  const restante = Math.max(0, destino - ahora);
   return {
-    dias: Math.floor(diferencia / 86400000),
-    horas: Math.floor((diferencia % 86400000) / 3600000),
-    minutos: Math.floor((diferencia % 3600000) / 60000),
-    segundos: Math.floor((diferencia % 60000) / 1000),
-    terminado: diferencia === 0
+    dias: Math.floor(restante / 86400000),
+    horas: Math.floor((restante % 86400000) / 3600000),
+    minutos: Math.floor((restante % 3600000) / 60000),
+    segundos: Math.floor((restante % 60000) / 1000),
+    terminado: restante === 0
   };
 }
 
-export default function useCountdown(destino) {
-  const [tiempo, setTiempo] = useState(
-    () => (destino ? calcularTiempo(destino) : null)
-  );
+export default function useCountdown(fechaDestino) {
+  const destino = fechaDestino ? new Date(fechaDestino).getTime() : NaN;
+  const [ahora, setAhora] = useState(() => Date.now());
 
   useEffect(() => {
-    if (!destino) {
-      setTiempo(null);
-      return undefined;
-    }
+    if (!Number.isFinite(destino)) return undefined;
 
-    setTiempo(calcularTiempo(destino));
-
-    const intervalo = window.setInterval(() => {
-      setTiempo(calcularTiempo(destino));
-    }, 1000);
-
+    setAhora(Date.now());
+    const intervalo = window.setInterval(() => setAhora(Date.now()), 1000);
     return () => window.clearInterval(intervalo);
   }, [destino]);
 
-  return tiempo;
+  if (!Number.isFinite(destino)) return null;
+  return calcularTiempo(destino, ahora);
 }

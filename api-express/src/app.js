@@ -1,0 +1,22 @@
+import cors from 'cors';
+import express from 'express';
+import authRoutes from './routes/auth.routes.js';
+import canchasRoutes from './routes/canchas.routes.js';
+import reservasRoutes from './routes/reservas.routes.js';
+import usuariosRoutes from './routes/usuarios.routes.js';
+import estadisticasRoutes from './routes/estadisticas.routes.js';
+import { manejarErrores, rutaNoEncontrada } from './middlewares/errores.js';
+import { registrarPeticion } from './middlewares/registro.js';
+
+export const app = express();
+app.use(cors());
+app.use(express.json());
+app.use(registrarPeticion);
+app.get('/health', (req, res) => res.json({ estado: 'ok', sistema: 'SportHub' }));
+app.use('/auth', authRoutes);
+app.use('/canchas', canchasRoutes);
+app.use('/reservas', reservasRoutes);
+app.use('/usuarios', usuariosRoutes);
+app.use('/estadisticas', estadisticasRoutes);
+app.use(rutaNoEncontrada);
+app.use(manejarErrores);

@@ -1,16 +1,36 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import useCountdown from '../hooks/useCountdown.js';
+
+function Contador({ fecha }) {
+  const destino = new Date(fecha).getTime();
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    if (!Number.isFinite(destino)) return undefined;
+    const intervalo = window.setInterval(() => setTick(valor => valor + 1), 1000);
+    return () => window.clearInterval(intervalo);
+  }, [fecha, destino]);
+
+  const restante = Number.isFinite(destino) ? Math.max(0, destino - Date.now()) : 0;
+  const dias = Math.floor(restante / 86400000);
+  const horas = Math.floor((restante % 86400000) / 3600000);
+  const minutos = Math.floor((restante % 3600000) / 60000);
+  const segundos = Math.floor((restante % 60000) / 1000);
+
+  return (
+    <div key={tick} className="countdown-values" aria-label="Tiempo restante hasta tu reserva">
+      <strong>{dias}d</strong>
+      <strong>{horas}h</strong>
+      <strong>{minutos}m</strong>
+      <strong>{segundos}s</strong>
+    </div>
+  );
+}
 
 export default function ResumenProximaReserva({
   reserva,
   cancha
 }) {
-  const cuenta = useCountdown(
-    reserva
-      ? `${reserva.fecha}T${reserva.horaInicio}:00`
-      : null
-  );
-
   if (!reserva) {
     return (
       <section className="next-reservation empty-next">
@@ -46,14 +66,7 @@ export default function ResumenProximaReserva({
       <div className="next-countdown">
         <span className="eyebrow">TIEMPO RESTANTE</span>
 
-        {cuenta && (
-          <div className="countdown-values">
-            <strong>{cuenta.dias}d</strong>
-            <strong>{cuenta.horas}h</strong>
-            <strong>{cuenta.minutos}m</strong>
-            <strong>{cuenta.segundos}s</strong>
-          </div>
-        )}
+        <Contador fecha={`${reserva.fecha}T${reserva.horaInicio}:00`} />
 
         <small>{reserva.codigo}</small>
       </div>

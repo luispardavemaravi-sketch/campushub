@@ -81,7 +81,7 @@ export default function MisReservasPage() {
 
       <div className="alert alert-light d-flex justify-content-between align-items-center">
         <span>Resumen: {Object.entries(reservasResumen.reduce((acc, r) => ({ ...acc, [r.estado]: (acc[r.estado] || 0) + 1 }), {})).map(([estado, total]) => `${estado}: ${total}`).join(' · ') || 'Sin reservas'}</span>
-        <button className="btn btn-outline-primary btn-sm" onClick={() => { actualizar(); resumen.send(); }}>Actualizar estados</button>
+        <button className="btn btn-outline-primary btn-sm" onClick={() => { actualizar(); resumen.send(true); }}>Actualizar estados</button>
       </div>
       {resumen.error && <div className="alert alert-danger">No se pudo cargar el resumen: {String(resumen.error.message || resumen.error)}</div>}
       {cargando && <p role="status">Cargando reservas…</p>}

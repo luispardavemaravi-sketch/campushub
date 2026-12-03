@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { actualizarCancha, crearCancha, eliminarCancha, listarCanchas, obtenerCancha } from '../controllers/canchas.controller.js';
+import { soloAdmin, verificarToken } from '../middlewares/auth.js';
+const router = Router();
+router.get('/', listarCanchas);
+router.get('/:id', obtenerCancha);
+router.post('/', verificarToken, soloAdmin, crearCancha);
+router.put('/:id', verificarToken, soloAdmin, actualizarCancha);
+router.delete('/:id', verificarToken, soloAdmin, eliminarCancha);
+export default router;

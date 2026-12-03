@@ -65,7 +65,7 @@ export class CanchaListComponent implements OnInit {
       console.error('Error al cargar canchas:', error);
 
       this.errorCarga =
-        'No se pudieron cargar las canchas. Verifica que JSON Server esté funcionando.';
+        'No se pudieron cargar las canchas. Verifica que API Express esté funcionando.';
 
     } finally {
 

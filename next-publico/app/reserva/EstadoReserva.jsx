@@ -7,7 +7,7 @@ export default async function EstadoReserva({ codigo, notFoundOnMissing = false 
   let reserva = null;
   try {
     const response = await fetch(
-      `${API}/reservas?codigo=${encodeURIComponent(codigo)}`,
+      `${API}/reservas/publicas?codigo=${encodeURIComponent(codigo)}`,
       { cache: 'no-store' }
     );
     if (response.ok) reserva = (await response.json())[0] || null;

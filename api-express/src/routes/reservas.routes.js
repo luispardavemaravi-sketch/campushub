@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { cancelarReserva, cambiarEstadoReserva, crearReserva, listarReservas, listarReservasPublicas, obtenerReserva } from '../controllers/reservas.controller.js';
+import { soloAdmin, soloEstudiante, verificarToken } from '../middlewares/auth.js';
+const router = Router();
+router.get('/publicas', listarReservasPublicas);
+router.get('/', verificarToken, listarReservas);
+router.get('/:id', verificarToken, obtenerReserva);
+router.post('/', verificarToken, soloEstudiante, crearReserva);
+router.patch('/:id', verificarToken, soloAdmin, cambiarEstadoReserva);
+router.delete('/:id', verificarToken, cancelarReserva);
+export default router;
